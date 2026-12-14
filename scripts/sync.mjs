@@ -214,13 +214,20 @@ const strip = (data, keys) => {
 
 /**
  * Compute the update for an existing linked item copy, or null if it is already current.
- * Item definitions always flow source -> linked. Usage state (uses, quantity) only flows in "share" mode.
+ * Item definitions always flow source -> linked. Usage state (uses, quantity) only flows in "share" and "mirror" modes.
+ * (Mirror mode also sends edits the other way; see mirror.mjs.)
  */
 function diffItem(copy, item, mode) {
   const local = strip(copy.toObject(), ITEM_LOCAL_KEYS);
   const remote = strip(item.toObject(), ITEM_LOCAL_KEYS);
+  // A mirrored item also shares other modules' flags (this module's own flags stay local).
+  if ( mode === "mirror" ) {
+    const foreign = data => Object.fromEntries(Object.entries(data.flags ?? {}).filter(([key]) => key !== MODULE_ID));
+    local.flags = foreign(copy.toObject());
+    remote.flags = foreign(item.toObject());
+  }
   let diff = diffObject(local, remote, { deletionKeys: true });
-  if ( mode !== "share" ) {
+  if ( (mode !== "share") && (mode !== "mirror") ) {
     const kept = Object.entries(flattenObject(diff)).filter(([k]) => !SHARED_ITEM_PATHS.some(re => re.test(k)));
     diff = expandObject(Object.fromEntries(kept));
   }
@@ -233,6 +240,8 @@ async function reconcileItemEffects(copy, item) {
   const wanted = new Map(item.effects.map(e => [e.id, e.toObject()]));
   const mine = copy.effects.filter(e => e.getFlag(MODULE_ID, "sourceId"));
   const byOrigin = new Map(mine.map(e => [e.getFlag(MODULE_ID, "sourceId"), e]));
+  // An effect that was just created here with the same ID as a source effect (a mirrored one) is that effect's copy.
+  for ( const e of copy.effects ) if ( !e.getFlag(MODULE_ID, "sourceId") && wanted.has(e.id) && !byOrigin.has(e.id) ) byOrigin.set(e.id, e);
   const keys = ["_id", "_stats", "sort", "flags", "origin"];
   const create = [];
   const update = [];

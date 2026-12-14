@@ -13,6 +13,9 @@ export const MODES = {
   share: "LINKED.Mode.share"
 };
 
+/** Modes for items: the same, plus Mirror, which shares the whole definition both ways. */
+export const ITEM_MODES = { ...MODES, mirror: "LINKED.Mode.mirror" };
+
 /** One preset per ability score. The old single "abilities" preset still applies to all six through the fallback. */
 const ABILITY_ICONS = {
   str: "fa-solid fa-dumbbell", dex: "fa-solid fa-person-running", con: "fa-solid fa-heart-pulse",

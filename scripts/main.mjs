@@ -1,6 +1,11 @@
 import { MODULE_ID, ACTOR_TYPE, SOCKET, PROF_PATH } from "./config.mjs";
 import { createLinkedSheet } from "./sheet.mjs";
 import { BODY_TEMPLATE } from "./link-ui.mjs";
+import {
+  onItemUpdate as mirrorItemUpdate, onItemCreate as mirrorItemCreate, onPreDeleteItem as mirrorPreDelete,
+  onItemDelete as mirrorItemDelete, onEffectCreate as mirrorEffectCreate, onEffectUpdate as mirrorEffectUpdate,
+  onEffectDelete as mirrorEffectDelete, onMirrorSocket
+} from "./mirror.mjs";
 import { registerAccessSetting } from "./access.mjs";
 import { NATIVE_TEMPLATE } from "./native-ui.mjs";
 import { registerTidySheet } from "./tidy.mjs";
@@ -79,6 +84,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   game.socket.on(SOCKET, handleSocket);
   game.socket.on(SOCKET, onAbyssSocket);
+  game.socket.on(SOCKET, onMirrorSocket);
 });
 
 /* -------------------------------------------- */
@@ -173,3 +179,15 @@ Hooks.on("midi-qol.preAoETargetConfirmation", onPreAoETargetConfirmation);
 Hooks.on("midi-qol.RollComplete", cleanUpAbyss);
 Hooks.on("updateItem", onItemEquipped);
 Hooks.on("combatTurnChange", onTurnStart);
+
+/* -------------------------------------------- */
+/*  Mirror mode for items (two-way definitions) */
+/* -------------------------------------------- */
+
+Hooks.on("updateItem", mirrorItemUpdate);
+Hooks.on("createItem", mirrorItemCreate);
+Hooks.on("preDeleteItem", mirrorPreDelete);
+Hooks.on("deleteItem", mirrorItemDelete);
+Hooks.on("createActiveEffect", mirrorEffectCreate);
+Hooks.on("updateActiveEffect", mirrorEffectUpdate);
+Hooks.on("deleteActiveEffect", mirrorEffectDelete);

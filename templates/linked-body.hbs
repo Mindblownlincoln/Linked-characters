@@ -128,7 +128,7 @@
             <label class="linked-row">
                 <span class="linked-label">{{ localize label }}</span>
                 <select data-field="flags.{{ @root.moduleId }}.link.items.types.{{ type }}">
-                    {{ selectOptions @root.link.modes selected=value localize=true }}
+                    {{ selectOptions @root.link.itemModes selected=value localize=true }}
                 </select>
             </label>
             {{/each}}
@@ -153,7 +153,7 @@
                            data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.max" value="{{ gateMax }}">
                 </span>
                 <select data-field="flags.{{ @root.moduleId }}.link.items.overrides.{{ id }}">
-                    {{ selectOptions @root.link.modes selected=override localize=true blank=(localize "LINKED.Items.Default") }}
+                    {{ selectOptions @root.link.itemModes selected=override localize=true blank=(localize "LINKED.Items.Default") }}
                 </select>
             </li>
             {{/each}}

@@ -1,4 +1,4 @@
-import { MODULE_ID, MODES, PRESETS, ITEM_TYPES, ACTOR_TYPE } from "./config.mjs";
+import { MODULE_ID, MODES, ITEM_MODES, PRESETS, ITEM_TYPES, ACTOR_TYPE } from "./config.mjs";
 import { accessFor } from "./access.mjs";
 import { getLink, getSource, presetMode, itemMode, gateOpen, syncActor, detachItems, removeCopiedItems } from "./sync.mjs";
 
@@ -20,6 +20,7 @@ export function buildLinkContext(actor) {
     moduleId: MODULE_ID,
     link: {
       modes,
+      itemModes: ITEM_MODES,
       ruleModes,
       access,
       canEdit: access === "edit",

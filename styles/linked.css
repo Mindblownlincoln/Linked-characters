@@ -28,6 +28,7 @@
 .linked-body .linked-item select { flex: 0 0 auto; max-width: 11rem; }
 .linked-body .linked-item.mode-off .name { opacity: 0.5; }
 .linked-body .linked-item.mode-sync { border-left: 3px solid var(--color-cool-3, #4a7fb5); padding-left: 4px; }
+.linked-body .linked-item.mode-mirror { border-left: 3px solid var(--color-warm-3, #8a4fc9); padding-left: 4px; }
 .linked-body .linked-item.mode-share { border-left: 3px solid var(--color-warm-2, #c9593f); padding-left: 4px; }
 
 .linked-body .linked-item .gate { display: flex; align-items: center; gap: 0.15rem; flex: 0 0 auto; }

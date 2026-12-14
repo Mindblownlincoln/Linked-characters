@@ -12,7 +12,8 @@
       "off": "Off (independent)",
       "sync": "Sync (source → linked)",
       "share": "Share (two-way)",
-      "formula": "Formula (derived)"
+      "formula": "Formula (derived)",
+      "mirror": "Mirror (two-way)"
     },
     "Source": {
       "Title": "Source Actor",
@@ -44,7 +45,7 @@
     },
     "Items": {
       "Title": "Items & Features",
-      "Hint": "Sync keeps the item definition identical to the source while uses and quantity stay local. Share also pools uses and quantity with the source item (for example Legendary Resistance or potions). Items you add to this actor yourself are never touched.",
+      "Hint": "Sync keeps the item definition identical to the source while uses and quantity stay local. Share also pools uses and quantity with the source item (for example Legendary Resistance or potions). Items you add to this actor yourself are never touched. Mirror shares the whole item both ways: edits, new items and deletions on either actor are copied to the other (deleting asks first).",
       "Overrides": "Per-item overrides",
       "Default": "Default (by type)",
       "DefaultWarning": "Features default to Sync, which copies all of the source's features onto this actor.",
@@ -166,6 +167,10 @@
       "summary": "Summary only",
       "readonly": "Read-only",
       "edit": "Editable (limited to actors they own)"
+    },
+    "Mirror": {
+      "DeleteTitle": "Delete a mirrored item",
+      "DeleteContent": "<strong>{name}</strong> is mirrored with {other}. Deleting it here deletes it there too. Continue?"
     }
   }
 }

@@ -41,8 +41,13 @@ Per item type, plus per-item overrides for any item on the source.
 
 - **Sync**: the item definition (name, description, activities, effects) mirrors the source. Uses and quantity stay local.
 - **Share**: uses and quantity are also pooled with the source item (Legendary Resistance, shared potions…).
-- Items you add to the linked actor yourself are never touched. Copies keep the source item's ID.
+- Items you add to the linked actor yourself are never touched, except for types set to Mirror. Copies keep the source item's ID.
 - *Keep Items as Local* detaches copies so they become ordinary items.
+- **Mirror** shares the whole item both ways: name, description, activities, effects, other modules' flags, uses and quantity.
+  An edit on either copy is written to the other, an item created on the linked character (of a type set to Mirror) is created
+  on the source too with the same ID, and deleting a mirrored item on either side asks first, then deletes both. Players who
+  cannot edit the source ask the active GM to make the write. Use it when the same controls must work from both sheets, such as
+  a summon's Manifest and Dismiss features. Equipped and attuned state are shared too, so mirror features rather than gear.
 - **Level gates:** each per-item override has an optional minimum and maximum source level. An item is only copied while
   the source's level is in range, and its copy is removed when it is not. Empty means no limit.
 
