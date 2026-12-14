@@ -73,7 +73,7 @@ async function apply(op, source, p) {
 /** Whether a user may ask for an operation: they own the linked character and its config mirrors the item. */
 function permitted(op, linked, source, p) {
   const cfg = getLink(linked);
-  if ( op === "create" ) return cfg.items.types[p.data?.type] === "mirror";
+  if ( op === "create" ) return (cfg.items.types[p.data?.type] === "mirror") || (cfg.items.overrides[p.data?._id] === "mirror");
   const item = source.items.get(p.itemId);
   return !!item && (itemMode(cfg, item) === "mirror");
 }
@@ -121,13 +121,51 @@ export async function onItemCreate(item, options, userId) {
   if ( (userId !== game.user.id) || options.linkedSync || options.linkedMirror || (linked?.type !== ACTOR_TYPE) ) return;
   if ( item.getFlag(MODULE_ID, "sourceId") || !getSource(linked) ) return;
   if ( getLink(linked).items.types[item.type] !== "mirror" ) return;
+  await pushToSource(item);
+}
 
+/** Create a linked character's own item on its source with the same ID, and mark the two as mirrors of each other. */
+async function pushToSource(item) {
+  const linked = item.parent;
   const data = item.toObject();
   delete data.flags?.[MODULE_ID];
   await send("create", linked, { data });
   // Both copies now share the ID; mark the linked one as a mirror, and its effects as matching the source's.
   await item.update({ [`flags.${MODULE_ID}`]: { sourceId: item.id, mode: "mirror" } }, { linkedSync: true });
   const effects = item.effects.map(e => ({ _id: e.id, [`flags.${MODULE_ID}.sourceId`]: e.id }));
+  if ( effects.length ) await item.updateEmbeddedDocuments("ActiveEffect", effects, { linkedSync: true });
+}
+
+/**
+ * Link one of a linked character's own items (a feature, a weapon, anything) to its source: a copy is created on the source
+ * with the same ID, and the two are mirrored from then on. The item is set to Mirror in the link's per-item overrides, so a
+ * later sync leaves it that way.
+ * @param {Item} item   An item with no source of its own on the linked character.
+ * @returns {Promise<boolean>}
+ */
+export async function linkItemToSource(item) {
+  const linked = item.parent;
+  const source = getSource(linked);
+  if ( !source || item.getFlag(MODULE_ID, "sourceId") ) return false;
+  if ( source.items.has(item.id) ) {
+    ui.notifications.warn(game.i18n.format("LINKED.Mirror.AlreadyThere", { name: item.name, source: source.name }));
+    return false;
+  }
+  await linked.update({ [`flags.${MODULE_ID}.link.items.overrides.${item.id}`]: "mirror" }, { linkedSync: true });
+  await pushToSource(item);
+  return true;
+}
+
+/**
+ * Stop mirroring an item. Both copies stay, and each becomes an ordinary item of its own actor.
+ * @param {Item} item   A mirrored copy on a linked character.
+ */
+export async function unlinkItem(item) {
+  const linked = item.parent;
+  if ( !isMirrorCopy(item) ) return;
+  await linked.update({ [`flags.${MODULE_ID}.link.items.overrides.-=${item.id}`]: null }, { linkedSync: true });
+  await item.update({ [`flags.${MODULE_ID}.-=sourceId`]: null, [`flags.${MODULE_ID}.-=mode`]: null }, { linkedSync: true });
+  const effects = item.effects.filter(e => e.getFlag(MODULE_ID, "sourceId")).map(e => ({ _id: e.id, [`flags.${MODULE_ID}.-=sourceId`]: null }));
   if ( effects.length ) await item.updateEmbeddedDocuments("ActiveEffect", effects, { linkedSync: true });
 }
 

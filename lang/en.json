@@ -55,7 +55,8 @@
       "GateMinLabel": "Minimum source level",
       "GateMaxLabel": "Maximum source level",
       "GateHint": "Only copied while the source's level is within this range. Leave a box empty for no limit.",
-      "GatesHint": "Level range: an item is only copied while the source's level (currently {level}) is between its minimum and maximum, and its copy is removed when it is not. Leave a box empty for no limit."
+      "GatesHint": "Level range: an item is only copied while the source's level (currently {level}) is between its minimum and maximum, and its copy is removed when it is not. Leave a box empty for no limit.",
+      "Overridden": "overridden"
     },
     "Unlink": {
       "Title": "Unlink Source",
@@ -158,7 +159,12 @@
       "Hint": "Items and features this actor has of its own. Copies made from the source are not listed here.",
       "Empty": "This actor has no items of its own.",
       "Use": "Use",
-      "Delete": "Delete"
+      "Delete": "Delete",
+      "Link": "Link to the source (mirror)",
+      "Unlink": "Stop mirroring",
+      "Linked": "{name} is now mirrored with its source.",
+      "MirroredTitle": "Mirrored with the source",
+      "MirroredHint": "These items are shared both ways with {source}. Stopping keeps both copies as ordinary items."
     },
     "Access": {
       "SettingName": "Player access to the Linked tab",
@@ -170,7 +176,8 @@
     },
     "Mirror": {
       "DeleteTitle": "Delete a mirrored item",
-      "DeleteContent": "<strong>{name}</strong> is mirrored with {other}. Deleting it here deletes it there too. Continue?"
+      "DeleteContent": "<strong>{name}</strong> is mirrored with {other}. Deleting it here deletes it there too. Continue?",
+      "AlreadyThere": "{source} already has an item with the same ID as {name}."
     }
   }
 }

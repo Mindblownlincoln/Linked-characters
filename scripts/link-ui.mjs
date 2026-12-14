@@ -4,6 +4,10 @@ import { getLink, getSource, presetMode, itemMode, gateOpen, syncActor, detachIt
 
 export const BODY_TEMPLATE = `modules/${MODULE_ID}/templates/linked-body.hbs`;
 
+/** Which type sections are open, and how tall the overrides list was dragged, per actor. Sheets re-render on every change. */
+const openTypes = new Map();
+const listHeights = new Map();
+
 /**
  * Template context for the Linked tab. Shared by the dnd5e sheet and the Tidy 5e tab.
  * @param {Actor} actor
@@ -49,18 +53,35 @@ export function buildLinkContext(actor) {
       itemTypes: Object.entries(ITEM_TYPES).map(([type, fallback]) => ({
         type, label: CONFIG.Item.typeLabels?.[type] ?? type, value: cfg.items.types[type] ?? fallback
       })),
-      items: (source?.items ?? []).map(item => ({
-        id: item.id, name: item.name, img: item.img, type: item.type,
-        typeLabel: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
-        override: cfg.items.overrides[item.id] ?? "",
-        gateMin: cfg.items.gates[item.id]?.min ?? "",
-        gateMax: cfg.items.gates[item.id]?.max ?? "",
-        gated: !gateOpen(cfg, item, source),
-        effective: itemMode(cfg, item)
-      })).sort((a, b) => a.typeLabel.localeCompare(b.typeLabel, game.i18n.lang)
-        || a.name.localeCompare(b.name, game.i18n.lang))
+      itemGroups: itemGroups(actor, cfg, source),
+      listHeight: listHeights.get(actor.id) ?? ""
     }
   };
+}
+
+/** The source's items split into one section per item type. */
+function itemGroups(actor, cfg, source) {
+  const groups = new Map();
+  for ( const item of source?.items ?? [] ) {
+    if ( !groups.has(item.type) ) groups.set(item.type, []);
+    groups.get(item.type).push({
+      id: item.id, name: item.name, img: item.img,
+      override: cfg.items.overrides[item.id] ?? "",
+      gateMin: cfg.items.gates[item.id]?.min ?? "",
+      gateMax: cfg.items.gates[item.id]?.max ?? "",
+      gated: !gateOpen(cfg, item, source),
+      effective: itemMode(cfg, item)
+    });
+  }
+  const open = openTypes.get(actor.id);
+  return [...groups.entries()].map(([type, items]) => ({
+    type,
+    label: CONFIG.Item.typeLabels?.[type] ?? type,
+    open: open ? open.has(type) : true,
+    count: items.length,
+    overridden: items.filter(i => i.override).length,
+    items: items.sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
+  })).sort((a, b) => game.i18n.localize(a.label).localeCompare(game.i18n.localize(b.label), game.i18n.lang));
 }
 
 /* -------------------------------------------- */
@@ -116,6 +137,19 @@ export function wireLinked(root, actor) {
     if ( input.dataset.field === `flags.${MODULE_ID}.link.source` ) Object.assign(update, newSourceDefaults(actor));
     actor.update(update);
   }, { signal });
+
+  // Remember which type sections are open, and the height the list was dragged to.
+  const sections = [...el.querySelectorAll("details[data-type-section]")];
+  if ( sections.length ) {
+    const remember = () => openTypes.set(actor.id, new Set(sections.filter(d => d.open).map(d => d.dataset.typeSection)));
+    for ( const details of sections ) details.addEventListener("toggle", remember, { signal });
+  }
+  const list = el.querySelector(".linked-items-box");
+  if ( list && globalThis.ResizeObserver ) {
+    const observer = new ResizeObserver(() => { if ( list.offsetHeight ) listHeights.set(actor.id, `${list.offsetHeight}px`); });
+    observer.observe(list);
+    signal.addEventListener("abort", () => observer.disconnect());
+  }
 
   el.addEventListener("click", async event => {
     const button = event.target.closest("[data-link-action]");

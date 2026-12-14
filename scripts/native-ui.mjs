@@ -1,4 +1,7 @@
 import { MODULE_ID } from "./config.mjs";
+import { accessFor } from "./access.mjs";
+import { getSource } from "./sync.mjs";
+import { isMirrorCopy, linkItemToSource, unlinkItem } from "./mirror.mjs";
 
 export const NATIVE_TEMPLATE = `modules/${MODULE_ID}/templates/native-body.hbs`;
 
@@ -31,12 +34,19 @@ export function buildNativeContext(actor) {
       uses: uses?.max ? `${uses.value}/${uses.max}` : "",
       quantity: (item.system?.quantity > 1) ? item.system.quantity : "",
       usable: !!item.system?.activities?.size,
-      editable: item.isOwner
+      editable: item.isOwner,
+      linkable: canLink
     });
   }
+  const canLink = !!getSource(actor) && (accessFor(actor) === "edit");
+  const mirrored = actor.items.filter(isMirrorCopy).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
+    .map(item => ({ id: item.id, name: item.name, img: item.img, typeLabel: CONFIG.Item.typeLabels?.[item.type] ?? item.type }));
   return {
     moduleId: MODULE_ID,
     native: {
+      canLink,
+      mirrored: mirrored.length ? mirrored : null,
+      sourceName: getSource(actor)?.name,
       empty: !groups.size,
       groups: [...groups.entries()].map(([type, items]) => ({
         type,
@@ -67,6 +77,8 @@ export function wireNative(root, actor) {
       case "open": item.sheet.render({ force: true }); break;
       case "use": await item.use({}, { event }); break;
       case "delete": await item.deleteDialog(); break;
+      case "link": if ( await linkItemToSource(item) ) ui.notifications.info(game.i18n.format("LINKED.Native.Linked", { name: item.name })); break;
+      case "unlink": await unlinkItem(item); break;
     }
   }, { signal: abort.signal });
 }

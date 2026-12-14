@@ -48,6 +48,11 @@ Per item type, plus per-item overrides for any item on the source.
   on the source too with the same ID, and deleting a mirrored item on either side asks first, then deletes both. Players who
   cannot edit the source ask the active GM to make the write. Use it when the same controls must work from both sheets, such as
   a summon's Manifest and Dismiss features. Equipped and attuned state are shared too, so mirror features rather than gear.
+- **Linking an actor's own items:** on the "Own Items" tab (GM, or players when player access is Editable) each item has a link
+  button that creates a copy on the source with the same ID and mirrors the two. Items linked this way are set to Mirror in
+  the per-item overrides, and appear under "Mirrored with the source", where a button stops mirroring (both copies stay).
+- **Per-item overrides** are split into one collapsible section per item type, and the list can be resized by dragging its
+  bottom edge. Which sections are open and the height are remembered while the sheet is open.
 - **Level gates:** each per-item override has an optional minimum and maximum source level. An item is only copied while
   the source's level is in range, and its copy is removed when it is not. Empty means no limit.
 

@@ -20,7 +20,10 @@
 .linked-body .linked-rule input[type="text"] { flex: 1; min-width: 0; }
 .linked-body .linked-rule select { flex: 0 0 auto; max-width: 11rem; }
 
-.linked-body .linked-items { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; }
+.linked-body .linked-items-box { height: 20rem; min-height: 6rem; overflow: auto; resize: vertical; border: 1px solid rgb(0 0 0 / 15%); border-radius: 4px; padding: 2px 4px; }
+.linked-body .linked-type-section > summary { display: flex; justify-content: space-between; gap: 0.5rem; cursor: pointer; padding: 3px 0; font-weight: bold; position: sticky; top: 0; background: var(--color-cool-5-90, rgb(240 240 240 / 95%)); z-index: 1; }
+.linked-body .linked-type-section .section-count { font-weight: normal; opacity: 0.7; font-size: var(--font-size-11, 11px); }
+.linked-body .linked-items { list-style: none; margin: 0 0 0.25rem; padding: 0; }
 .linked-body .linked-item { display: flex; align-items: center; gap: 0.5rem; padding: 2px 0; border-bottom: 1px solid rgb(0 0 0 / 10%); }
 .linked-body .linked-item img { width: 24px; height: 24px; border: none; flex: 0 0 auto; }
 .linked-body .linked-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

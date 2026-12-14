@@ -13,6 +13,8 @@
                 <a class="name" data-native-action="open">{{ name }}</a>
                 {{#if quantity}}<span class="meta">×{{ quantity }}</span>{{/if}}
                 {{#if uses}}<span class="meta">{{ uses }}</span>{{/if}}
+                {{#if linkable}}<button type="button" class="icon fa-solid fa-link" data-native-action="link"
+                        data-tooltip="LINKED.Native.Link" aria-label="{{ localize 'LINKED.Native.Link' }}"></button>{{/if}}
                 {{#if usable}}<button type="button" class="icon fa-solid fa-dice-d20" data-native-action="use"
                         data-tooltip="LINKED.Native.Use" aria-label="{{ localize 'LINKED.Native.Use' }}"></button>{{/if}}
                 {{#if editable}}<button type="button" class="icon fa-solid fa-trash" data-native-action="delete"
@@ -22,4 +24,21 @@
         </ul>
     </fieldset>
     {{/each}}
+    {{#if native.mirrored}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Native.MirroredTitle" }}</legend>
+        <p class="hint">{{ localize "LINKED.Native.MirroredHint" source=native.sourceName }}</p>
+        <ul class="native-items">
+            {{#each native.mirrored}}
+            <li class="native-item" data-item-id="{{ id }}">
+                <img src="{{ img }}" alt="">
+                <a class="name" data-native-action="open">{{ name }}</a>
+                <span class="meta">{{ localize typeLabel }}</span>
+                {{#if @root.native.canLink}}<button type="button" class="icon fa-solid fa-link-slash" data-native-action="unlink"
+                        data-tooltip="LINKED.Native.Unlink" aria-label="{{ localize 'LINKED.Native.Unlink' }}"></button>{{/if}}
+            </li>
+            {{/each}}
+        </ul>
+    </fieldset>
+    {{/if}}
 </div>

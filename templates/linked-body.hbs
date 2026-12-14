@@ -134,30 +134,39 @@
             {{/each}}
         </div>
 
-        {{#if link.items.length}}
+        {{#if link.itemGroups.length}}
         <h4>{{ localize "LINKED.Items.Overrides" }}</h4>
         <p class="hint">{{ localize "LINKED.Items.GatesHint" level=link.sourceLevel }}</p>
-        <ul class="linked-items">
-            {{#each link.items}}
-            <li class="linked-item mode-{{ effective }}{{#if gated}} gated{{/if}}">
-                <img src="{{ img }}" alt="" loading="lazy">
-                <span class="name">{{ name }}</span>
-                <span class="type">{{ typeLabel }}</span>
-                <span class="gate" data-tooltip="{{ localize 'LINKED.Items.GateHint' }}">
-                    <input type="number" min="0" step="1" class="gate-input" placeholder="{{ localize 'LINKED.Items.GateMin' }}"
-                           aria-label="{{ localize 'LINKED.Items.GateMinLabel' }}"
-                           data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.min" value="{{ gateMin }}">
-                    <span class="gate-dash">–</span>
-                    <input type="number" min="0" step="1" class="gate-input" placeholder="{{ localize 'LINKED.Items.GateMax' }}"
-                           aria-label="{{ localize 'LINKED.Items.GateMaxLabel' }}"
-                           data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.max" value="{{ gateMax }}">
-                </span>
-                <select data-field="flags.{{ @root.moduleId }}.link.items.overrides.{{ id }}">
-                    {{ selectOptions @root.link.itemModes selected=override localize=true blank=(localize "LINKED.Items.Default") }}
-                </select>
-            </li>
+        <div class="linked-items-box"{{#if link.listHeight}} style="height: {{ link.listHeight }}"{{/if}}>
+            {{#each link.itemGroups}}
+            <details class="linked-type-section" data-type-section="{{ type }}"{{#if open}} open{{/if}}>
+                <summary>
+                    <span class="section-name">{{ localize label }}</span>
+                    <span class="section-count">{{ count }}{{#if overridden}} · {{ overridden }} {{ localize "LINKED.Items.Overridden" }}{{/if}}</span>
+                </summary>
+                <ul class="linked-items">
+                    {{#each items}}
+                    <li class="linked-item mode-{{ effective }}{{#if gated}} gated{{/if}}">
+                        <img src="{{ img }}" alt="" loading="lazy">
+                        <span class="name">{{ name }}</span>
+                        <span class="gate" data-tooltip="{{ localize 'LINKED.Items.GateHint' }}">
+                            <input type="number" min="0" step="1" class="gate-input" placeholder="{{ localize 'LINKED.Items.GateMin' }}"
+                                   aria-label="{{ localize 'LINKED.Items.GateMinLabel' }}"
+                                   data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.min" value="{{ gateMin }}">
+                            <span class="gate-dash">–</span>
+                            <input type="number" min="0" step="1" class="gate-input" placeholder="{{ localize 'LINKED.Items.GateMax' }}"
+                                   aria-label="{{ localize 'LINKED.Items.GateMaxLabel' }}"
+                                   data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.max" value="{{ gateMax }}">
+                        </span>
+                        <select data-field="flags.{{ @root.moduleId }}.link.items.overrides.{{ id }}">
+                            {{ selectOptions @root.link.itemModes selected=override localize=true blank=(localize "LINKED.Items.Default") }}
+                        </select>
+                    </li>
+                    {{/each}}
+                </ul>
+            </details>
             {{/each}}
-        </ul>
+        </div>
         {{/if}}
     </fieldset>
 
