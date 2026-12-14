@@ -1,0 +1,167 @@
+<div class="linked-body">
+    {{#if link.summaryOnly}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Source.Title" }}</legend>
+        {{#if link.hasSource}}
+        <div class="linked-summary">
+            <div class="linked-row"><span class="linked-label">{{ localize "LINKED.Source.Label" }}</span><strong>{{ link.sourceName }}</strong></div>
+            {{#if link.tether}}<div class="linked-row"><span class="linked-label">{{ localize "LINKED.Tether.Label" }}</span><strong>{{ link.tether }}{{#if link.units}} {{ link.units }}{{/if}}</strong></div>{{/if}}
+        </div>
+        <div class="linked-status">
+            <span>{{ localize "LINKED.Status.Copied" count=link.copied }}</span>
+            <span>{{#if link.lastSync}}{{ localize "LINKED.Status.LastSync" date=link.lastSync }}{{else}}{{ localize "LINKED.Status.Never" }}{{/if}}</span>
+        </div>
+        {{else}}
+        <p class="hint">{{ localize "LINKED.Source.None" }}</p>
+        {{/if}}
+    </fieldset>
+    {{else}}
+    <fieldset class="linked-lock" {{#unless link.canEdit}}disabled{{/unless}}>
+    {{!-- Source --}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Source.Title" }}</legend>
+        <div class="linked-dropzone">
+            <div class="form-group">
+                <label>{{ localize "LINKED.Source.Label" }}</label>
+                <div class="form-fields">
+                    <select data-field="flags.{{ moduleId }}.link.source">
+                        {{ selectOptions link.sourceChoices selected=link.sourceId blank=(localize "LINKED.Source.None") }}
+                    </select>
+                    {{#if link.hasSource}}
+                    <button type="button" class="icon fa-solid fa-arrow-up-right-from-square" data-link-action="openSource"
+                            data-tooltip="LINKED.Source.Open" aria-label="{{ localize 'LINKED.Source.Open' }}"></button>
+                    {{/if}}
+                </div>
+                <p class="hint">{{ localize "LINKED.Source.Hint" }}</p>
+            </div>
+        </div>
+
+        {{#if link.brokenSource}}
+        <p class="linked-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ localize "LINKED.Source.Broken" }}</p>
+        {{/if}}
+
+        {{#if link.hasSource}}
+        <div class="form-group">
+            <label>{{ localize "LINKED.Tether.Label" }}{{#if link.units}} ({{ link.units }}){{/if}}</label>
+            <div class="form-fields">
+                <input type="number" min="0" step="any" data-field="flags.{{ moduleId }}.link.tether"
+                       value="{{ link.tether }}" placeholder="{{ localize 'LINKED.Tether.None' }}">
+            </div>
+            <p class="hint">{{ localize "LINKED.Tether.Hint" }}</p>
+        </div>
+        <div class="form-group">
+            <label>{{ localize "LINKED.Tether.OneWay" }}</label>
+            <div class="form-fields">
+                <input type="checkbox" data-field="flags.{{ moduleId }}.link.tetherOneWay" {{ checked link.tetherOneWay }}>
+            </div>
+            <p class="hint">{{ localize "LINKED.Tether.OneWayHint" }}</p>
+        </div>
+        <div class="form-group">
+            <label>{{ localize "LINKED.Dismiss.OwnZero" }}</label>
+            <div class="form-fields">
+                <input type="checkbox" data-field="flags.{{ moduleId }}.link.dismissOnZero" {{ checked link.dismissOnZero }}>
+            </div>
+            <p class="hint">{{ localize "LINKED.Dismiss.OwnZeroHint" }}</p>
+        </div>
+        <div class="linked-status">
+            <span>{{ localize "LINKED.Status.Copied" count=link.copied }}</span>
+            <span>{{#if link.lastSync}}{{ localize "LINKED.Status.LastSync" date=link.lastSync }}{{else}}{{ localize "LINKED.Status.Never" }}{{/if}}</span>
+        </div>
+        <div class="linked-buttons">
+            <button type="button" data-link-action="resync"><i class="fa-solid fa-rotate"></i> {{ localize "LINKED.Action.Resync" }}</button>
+            <button type="button" data-link-action="detach"><i class="fa-solid fa-link-slash"></i> {{ localize "LINKED.Action.Detach" }}</button>
+            <button type="button" data-link-action="unlink"><i class="fa-solid fa-xmark"></i> {{ localize "LINKED.Action.Unlink" }}</button>
+        </div>
+        {{/if}}
+    </fieldset>
+
+    {{#if link.hasSource}}
+
+    {{!-- Actor values --}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Values.Title" }}</legend>
+        <p class="hint">{{ localize "LINKED.Values.Hint" }}</p>
+        <div class="linked-grid">
+            {{#each link.presets}}
+            <label class="linked-row">
+                <span class="linked-label"><i class="{{ icon }}"></i> {{ localize label }}</span>
+                <select data-field="flags.{{ @root.moduleId }}.link.presets.{{ key }}">
+                    {{ selectOptions @root.link.modes selected=value localize=true }}
+                </select>
+            </label>
+            {{/each}}
+        </div>
+    </fieldset>
+
+    {{!-- Custom rules --}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Rules.Title" }}</legend>
+        <p class="hint">{{ localize "LINKED.Rules.Hint" }}</p>
+        {{#each link.rules}}
+        <div class="linked-rule" data-rule-id="{{ id }}">
+            <input type="text" data-field="flags.{{ @root.moduleId }}.link.rules.{{ id }}.path" value="{{ path }}"
+                   placeholder="system.attributes.hp.max">
+            <select data-field="flags.{{ @root.moduleId }}.link.rules.{{ id }}.mode">
+                {{ selectOptions @root.link.ruleModes selected=mode localize=true }}
+            </select>
+            {{#if isFormula}}
+            <input type="text" data-field="flags.{{ @root.moduleId }}.link.rules.{{ id }}.formula" value="{{ formula }}"
+                   placeholder="floor(@attributes.hp.max / 2)">
+            {{/if}}
+            <button type="button" class="icon fa-solid fa-trash" data-link-action="deleteRule"
+                    aria-label="{{ localize 'LINKED.Rules.Delete' }}"></button>
+        </div>
+        {{/each}}
+        <button type="button" data-link-action="addRule"><i class="fa-solid fa-plus"></i> {{ localize "LINKED.Rules.Add" }}</button>
+    </fieldset>
+
+    {{!-- Items --}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Items.Title" }}</legend>
+        <p class="hint">{{ localize "LINKED.Items.Hint" }}</p>
+        {{#if link.itemsDefaulted}}
+        <p class="linked-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ localize "LINKED.Items.DefaultWarning" }}
+            <button type="button" data-link-action="itemsOff"><i class="fa-solid fa-ban"></i> {{ localize "LINKED.Items.AllOff" }}</button></p>
+        {{/if}}
+        <div class="linked-grid">
+            {{#each link.itemTypes}}
+            <label class="linked-row">
+                <span class="linked-label">{{ localize label }}</span>
+                <select data-field="flags.{{ @root.moduleId }}.link.items.types.{{ type }}">
+                    {{ selectOptions @root.link.modes selected=value localize=true }}
+                </select>
+            </label>
+            {{/each}}
+        </div>
+
+        {{#if link.items.length}}
+        <h4>{{ localize "LINKED.Items.Overrides" }}</h4>
+        <p class="hint">{{ localize "LINKED.Items.GatesHint" level=link.sourceLevel }}</p>
+        <ul class="linked-items">
+            {{#each link.items}}
+            <li class="linked-item mode-{{ effective }}{{#if gated}} gated{{/if}}">
+                <img src="{{ img }}" alt="" loading="lazy">
+                <span class="name">{{ name }}</span>
+                <span class="type">{{ typeLabel }}</span>
+                <span class="gate" data-tooltip="{{ localize 'LINKED.Items.GateHint' }}">
+                    <input type="number" min="0" step="1" class="gate-input" placeholder="{{ localize 'LINKED.Items.GateMin' }}"
+                           aria-label="{{ localize 'LINKED.Items.GateMinLabel' }}"
+                           data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.min" value="{{ gateMin }}">
+                    <span class="gate-dash">–</span>
+                    <input type="number" min="0" step="1" class="gate-input" placeholder="{{ localize 'LINKED.Items.GateMax' }}"
+                           aria-label="{{ localize 'LINKED.Items.GateMaxLabel' }}"
+                           data-field="flags.{{ @root.moduleId }}.link.items.gates.{{ id }}.max" value="{{ gateMax }}">
+                </span>
+                <select data-field="flags.{{ @root.moduleId }}.link.items.overrides.{{ id }}">
+                    {{ selectOptions @root.link.modes selected=override localize=true blank=(localize "LINKED.Items.Default") }}
+                </select>
+            </li>
+            {{/each}}
+        </ul>
+        {{/if}}
+    </fieldset>
+
+    {{/if}}
+    </fieldset>
+    {{/if}}
+</div>

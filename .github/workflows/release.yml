@@ -1,0 +1,31 @@
+name: Release
+
+# Push a tag such as v0.2.0 to publish a release. The module.json in the release has its version and download URL set
+# from the tag, and module.zip holds the module files at its root, which is what Foundry's installer expects.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version and download URL from the tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          jq --arg v "$version" --arg d "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/module.zip" \
+            '.version = $v | .download = $d' module.json > "$RUNNER_TEMP/module.json"
+          cp "$RUNNER_TEMP/module.json" module.json
+
+      - name: Build the zip
+        run: zip -r "$RUNNER_TEMP/module.zip" . -x ".git/*" ".github/*" ".gitignore" "*.zip"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" module.json "$RUNNER_TEMP/module.zip" --title "$GITHUB_REF_NAME" --generate-notes

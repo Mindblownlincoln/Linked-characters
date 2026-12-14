@@ -1,0 +1,62 @@
+{
+  "id": "linked-characters",
+  "title": "Linked Characters for D&D 5e",
+  "description": "Adds a Linked Character actor type to D&D 5e. It uses the NPC sheet plus a Linked tab, where you pick a source actor and choose which values, resources, items and features are synced, shared or derived from it.",
+  "version": "0.11.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Smithy"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.1.0",
+          "verified": "6.1.2"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "smithy-lib",
+        "type": "module",
+        "manifest": "https://github.com/Mindblownlincoln/smithy-lib/releases/latest/download/module.json"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/linked.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true,
+  "documentTypes": {
+    "Actor": {
+      "linked": {
+        "htmlFields": [
+          "details.biography.value",
+          "details.biography.public"
+        ]
+      }
+    }
+  },
+  "url": "https://github.com/Mindblownlincoln/linked-characters",
+  "manifest": "https://github.com/Mindblownlincoln/linked-characters/releases/latest/download/module.json",
+  "download": "https://github.com/Mindblownlincoln/linked-characters/releases/download/v0.11.0/module.zip",
+  "bugs": "https://github.com/Mindblownlincoln/linked-characters/issues"
+}

@@ -1,0 +1,171 @@
+{
+  "TYPES": {
+    "Actor": {
+      "linked-characters.linked": "Linked Character"
+    }
+  },
+  "LINKED": {
+    "SheetLabel": "Linked Character Sheet",
+    "Tab": "Linked",
+    "Default": "Default",
+    "Mode": {
+      "off": "Off (independent)",
+      "sync": "Sync (source → linked)",
+      "share": "Share (two-way)",
+      "formula": "Formula (derived)"
+    },
+    "Source": {
+      "Title": "Source Actor",
+      "Label": "Linked to",
+      "None": "— None —",
+      "Open": "Open source actor",
+      "Hint": "Choose an actor, or drag one here from the Actors sidebar. Synced data is applied by the active GM.",
+      "Broken": "The source actor could not be found. It may have been deleted."
+    },
+    "Status": {
+      "Copied": "{count} linked items",
+      "LastSync": "Last synced {date}",
+      "Never": "Not synced yet"
+    },
+    "Action": {
+      "Resync": "Sync Now",
+      "Detach": "Keep Items as Local",
+      "Unlink": "Unlink"
+    },
+    "Values": {
+      "Title": "Attributes & Resources",
+      "Hint": "Sync copies the source value whenever it changes. Share keeps one value: edits here are written to the source, so both actors always agree."
+    },
+    "Rules": {
+      "Title": "Custom Rules",
+      "Hint": "Derive any value by its data path (for example system.attributes.hp.max, name, img). Use * as a wildcard for one segment. Formulas read the source's roll data, e.g. floor(@attributes.hp.max / 2) or @abilities.str.mod + 2. Formula results are rounded down and cannot contain dice.",
+      "Add": "Add Rule",
+      "Delete": "Delete rule"
+    },
+    "Items": {
+      "Title": "Items & Features",
+      "Hint": "Sync keeps the item definition identical to the source while uses and quantity stay local. Share also pools uses and quantity with the source item (for example Legendary Resistance or potions). Items you add to this actor yourself are never touched.",
+      "Overrides": "Per-item overrides",
+      "Default": "Default (by type)",
+      "DefaultWarning": "Features default to Sync, which copies all of the source's features onto this actor.",
+      "AllOff": "Set every type to Off",
+      "GateMin": "min",
+      "GateMax": "max",
+      "GateMinLabel": "Minimum source level",
+      "GateMaxLabel": "Maximum source level",
+      "GateHint": "Only copied while the source's level is within this range. Leave a box empty for no limit.",
+      "GatesHint": "Level range: an item is only copied while the source's level (currently {level}) is between its minimum and maximum, and its copy is removed when it is not. Leave a box empty for no limit."
+    },
+    "Unlink": {
+      "Title": "Unlink Source",
+      "Content": "What should happen to items copied from the source?",
+      "Keep": "Keep as Local Items",
+      "Delete": "Delete Copies"
+    },
+    "Notify": {
+      "Synced": "Linked character synchronised."
+    },
+    "Warn": {
+      "NoGM": "A GM must be online to change shared values on the source actor.",
+      "WorldActorOnly": "Only actors from the Actors sidebar can be a source.",
+      "InvalidSource": "A linked character cannot be linked to itself or to another linked character."
+    },
+    "Preset": {
+      "skills": "Skills",
+      "proficiency": "Proficiency Bonus",
+      "hitPoints": "Hit Points",
+      "hitDice": "Hit Dice",
+      "deathSaves": "Death Saves",
+      "armorClass": "Armor Class",
+      "movement": "Movement",
+      "spellSlots": "Spell Slots",
+      "currency": "Currency",
+      "biography": "Biography",
+      "bonuses": "Bonuses",
+      "resistances": "Damage Resistances",
+      "immunities": "Damage Immunities",
+      "vulnerabilities": "Damage Vulnerabilities",
+      "conditionImmunities": "Condition Immunities",
+      "abilityStr": "Strength",
+      "abilityDex": "Dexterity",
+      "abilityCon": "Constitution",
+      "abilityInt": "Intelligence",
+      "abilityWis": "Wisdom",
+      "abilityCha": "Charisma",
+      "tools": "Tool Proficiencies",
+      "tempHitPoints": "Temporary Hit Points",
+      "senses": "Senses",
+      "spellcasting": "Spellcasting Ability",
+      "legendaryActions": "Legendary Actions",
+      "legendaryResistances": "Legendary Resistances",
+      "lairActions": "Lair Actions",
+      "exhaustion": "Exhaustion",
+      "inspiration": "Inspiration",
+      "languages": "Languages",
+      "size": "Size",
+      "damageModification": "Damage Modification",
+      "important": "Important NPC",
+      "challenge": "Challenge & XP",
+      "creatureType": "Creature Type",
+      "alignment": "Alignment",
+      "habitatTreasure": "Habitat & Treasure",
+      "personality": "Personality (ideal, bond, flaw, trait)"
+    },
+    "TidySheetLabel": "Tidy 5e Linked Character Sheet",
+    "Tether": {
+      "Label": "Tether distance",
+      "None": "No tether",
+      "Hint": "Keeps this character's token within this distance of the source actor's token (measured centre to centre). When the source moves away, this token is pulled along. If a player moves it out of range, it stops at the end of its tether. GMs are exempt unless 'Hold GMs to tethers' is switched on in the token tools. Works on the scene being viewed, with a GM online. With 'Linked token drags its source' on in the token tools, a GM moving the linked token pulls the source's token along behind it instead.",
+      "OneWay": "Hold this token only",
+      "OneWayHint": "Only this linked token is held to the tether. The source is never stopped or slowed by it. Movement a macro makes can skip the tether with the update option ignoreTether: true, or call game.modules.get('linked-characters').api.suspendTether(ms).",
+      "TooFar": "Too far from its source: it can only be {distance} {units} away.",
+      "Toggle": "Hold GMs to tethers",
+      "Stopped": "Stopped at the end of its tether.",
+      "Blocked": "Stopped: a wall would leave the linked character unable to keep within its tether.",
+      "DragToggle": "Linked token drags its source (GM)"
+    },
+    "Dismiss": {
+      "SettingName": "Dismiss linked characters when the source goes down",
+      "SettingHint": "When a source actor reaches 0 hit points, or becomes unconscious or dead, the linked characters that derive from it are removed from every scene. They are not brought back when the source recovers.",
+      "Message": "{name} is dismissed",
+      "OwnZero": "Dismiss at 0 hit points",
+      "OwnZeroHint": "Remove this token from every scene when its own hit points reach 0, even when its hit points are not linked to the source."
+    },
+    "Rift": {
+      "Redirected": "{name} pulls the attack towards it."
+    },
+    "Abyss": {
+      "Title": "Consuming Abyss",
+      "Prompt": "{spell} is pulled onto {name}. Spend a level {level} spell slot?",
+      "None": "Spend nothing",
+      "Advantage": "Advantage on the save",
+      "Resistance": "Resistance to the damage",
+      "Effect": {
+        "advantage": "Consuming Abyss: save advantage",
+        "resistance": "Consuming Abyss: resistance"
+      },
+      "Redirected": "{spell} is pulled onto {name}."
+    },
+    "Strike": {
+      "Title": "Charge strike",
+      "Prompt": "{name} hits {target} with {item}. Spend charges for extra damage (up to {max})?",
+      "Amount": "Charges",
+      "Spend": "Spend"
+    },
+    "NativeTab": "Own Items",
+    "Native": {
+      "Hint": "Items and features this actor has of its own. Copies made from the source are not listed here.",
+      "Empty": "This actor has no items of its own.",
+      "Use": "Use",
+      "Delete": "Delete"
+    },
+    "Access": {
+      "SettingName": "Player access to the Linked tab",
+      "SettingHint": "What players who own a linked character can do on its Linked tab. GMs always have full access.",
+      "none": "Hidden",
+      "summary": "Summary only",
+      "readonly": "Read-only",
+      "edit": "Editable (limited to actors they own)"
+    }
+  }
+}

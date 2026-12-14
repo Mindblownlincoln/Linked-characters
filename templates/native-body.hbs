@@ -1,0 +1,25 @@
+<div class="native-body">
+    <p class="hint">{{ localize "LINKED.Native.Hint" }}</p>
+    {{#if native.empty}}
+    <p class="hint">{{ localize "LINKED.Native.Empty" }}</p>
+    {{/if}}
+    {{#each native.groups}}
+    <fieldset class="card">
+        <legend>{{ localize label }}</legend>
+        <ul class="native-items">
+            {{#each items}}
+            <li class="native-item" data-item-id="{{ id }}">
+                <img src="{{ img }}" alt="">
+                <a class="name" data-native-action="open">{{ name }}</a>
+                {{#if quantity}}<span class="meta">×{{ quantity }}</span>{{/if}}
+                {{#if uses}}<span class="meta">{{ uses }}</span>{{/if}}
+                {{#if usable}}<button type="button" class="icon fa-solid fa-dice-d20" data-native-action="use"
+                        data-tooltip="LINKED.Native.Use" aria-label="{{ localize 'LINKED.Native.Use' }}"></button>{{/if}}
+                {{#if editable}}<button type="button" class="icon fa-solid fa-trash" data-native-action="delete"
+                        data-tooltip="LINKED.Native.Delete" aria-label="{{ localize 'LINKED.Native.Delete' }}"></button>{{/if}}
+            </li>
+            {{/each}}
+        </ul>
+    </fieldset>
+    {{/each}}
+</div>
