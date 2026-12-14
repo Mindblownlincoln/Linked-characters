@@ -1,5 +1,6 @@
-import { MODULE_ID, MODES, ITEM_MODES, PRESETS, ITEM_TYPES, ACTOR_TYPE } from "./config.mjs";
+import { MODULE_ID, MODES, ITEM_MODES, PASSBACK_MODES, PRESETS, ITEM_TYPES, ACTOR_TYPE } from "./config.mjs";
 import { accessFor } from "./access.mjs";
+import { passBackAll } from "./mirror.mjs";
 import { getLink, getSource, presetMode, itemMode, gateOpen, syncActor, detachItems, removeCopiedItems } from "./sync.mjs";
 
 export const BODY_TEMPLATE = `modules/${MODULE_ID}/templates/linked-body.hbs`;
@@ -52,6 +53,10 @@ export function buildLinkContext(actor) {
       rules: cfg.rules.map(r => ({ ...r, isFormula: r.mode === "formula" })),
       itemTypes: Object.entries(ITEM_TYPES).map(([type, fallback]) => ({
         type, label: CONFIG.Item.typeLabels?.[type] ?? type, value: cfg.items.types[type] ?? fallback
+      })),
+      passbackModes: PASSBACK_MODES,
+      passbackTypes: Object.keys(ITEM_TYPES).map(type => ({
+        type, label: CONFIG.Item.typeLabels?.[type] ?? type, value: cfg.passback.types[type] ?? "off"
       })),
       itemGroups: itemGroups(actor, cfg, source),
       listHeight: listHeights.get(actor.id) ?? ""
@@ -161,6 +166,11 @@ export function wireLinked(root, actor) {
         await syncActor(actor);
         ui.notifications.info("LINKED.Notify.Synced", { localize: true });
         break;
+      case "passbackNow": {
+        const count = await passBackAll(actor);
+        ui.notifications.info(game.i18n.format("LINKED.Passback.Done", { count }));
+        break;
+      }
       case "itemsOff": await actor.update(itemsOff()); break;
       case "openSource": getSource(actor)?.sheet.render({ force: true }); break;
       case "unlink": await unlink(actor); break;

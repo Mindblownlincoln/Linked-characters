@@ -27,6 +27,7 @@ export function getLink(actor) {
     rules: Object.entries(raw.rules ?? {}).map(([id, r]) => ({
       id, path: String(r?.path ?? "").trim(), mode: r?.mode ?? "sync", formula: String(r?.formula ?? "").trim()
     })),
+    passback: { types: raw.passback?.types ?? {}, overrides: raw.passback?.overrides ?? {} },
     items: {
       types: raw.items?.types ?? {},
       overrides: raw.items?.overrides ?? {},

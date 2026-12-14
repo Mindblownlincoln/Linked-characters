@@ -115,6 +115,25 @@
         <button type="button" data-link-action="addRule"><i class="fa-solid fa-plus"></i> {{ localize "LINKED.Rules.Add" }}</button>
     </fieldset>
 
+    {{!-- Passback --}}
+    {{#if link.hasSource}}
+    <fieldset class="card">
+        <legend>{{ localize "LINKED.Passback.Title" }}</legend>
+        <p class="hint">{{ localize "LINKED.Passback.Hint" }}</p>
+        <div class="linked-grid">
+            {{#each link.passbackTypes}}
+            <label class="linked-row">
+                <span class="linked-label">{{ localize label }}</span>
+                <select data-field="flags.{{ @root.moduleId }}.link.passback.types.{{ type }}">
+                    {{ selectOptions @root.link.passbackModes selected=value localize=true }}
+                </select>
+            </label>
+            {{/each}}
+        </div>
+        <button type="button" data-link-action="passbackNow"><i class="fa-solid fa-share"></i> {{ localize "LINKED.Passback.Now" }}</button>
+    </fieldset>
+    {{/if}}
+
     {{!-- Items --}}
     <fieldset class="card">
         <legend>{{ localize "LINKED.Items.Title" }}</legend>

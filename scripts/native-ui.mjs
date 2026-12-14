@@ -1,7 +1,8 @@
 import { MODULE_ID } from "./config.mjs";
 import { accessFor } from "./access.mjs";
-import { getSource } from "./sync.mjs";
-import { isMirrorCopy, linkItemToSource, unlinkItem } from "./mirror.mjs";
+import { PASSBACK_MODES } from "./config.mjs";
+import { getSource, getLink } from "./sync.mjs";
+import { isMirrorCopy, linkItemToSource, unlinkItem, setPassback, passbackMode } from "./mirror.mjs";
 
 export const NATIVE_TEMPLATE = `modules/${MODULE_ID}/templates/native-body.hbs`;
 
@@ -24,6 +25,8 @@ export function compareNative(a, b) {
  */
 export function buildNativeContext(actor) {
   const groups = new Map();
+  const canLink = !!getSource(actor) && (accessFor(actor) === "edit");
+  const cfg = getLink(actor);
   for ( const item of actor.items.filter(isNative) ) {
     if ( !groups.has(item.type) ) groups.set(item.type, []);
     const uses = item.system?.uses;
@@ -35,16 +38,19 @@ export function buildNativeContext(actor) {
       quantity: (item.system?.quantity > 1) ? item.system.quantity : "",
       usable: !!item.system?.activities?.size,
       editable: item.isOwner,
-      linkable: canLink
+      linkable: canLink && !item.getFlag(MODULE_ID, "passedTo"),
+      passed: !!item.getFlag(MODULE_ID, "passedTo"),
+      passback: cfg.passback.overrides[item.id] ?? "",
+      effective: passbackMode(cfg, item)
     });
   }
-  const canLink = !!getSource(actor) && (accessFor(actor) === "edit");
   const mirrored = actor.items.filter(isMirrorCopy).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
     .map(item => ({ id: item.id, name: item.name, img: item.img, typeLabel: CONFIG.Item.typeLabels?.[item.type] ?? item.type }));
   return {
     moduleId: MODULE_ID,
     native: {
       canLink,
+      passbackModes: PASSBACK_MODES,
       mirrored: mirrored.length ? mirrored : null,
       sourceName: getSource(actor)?.name,
       empty: !groups.size,
@@ -80,5 +86,12 @@ export function wireNative(root, actor) {
       case "link": if ( await linkItemToSource(item) ) ui.notifications.info(game.i18n.format("LINKED.Native.Linked", { name: item.name })); break;
       case "unlink": await unlinkItem(item); break;
     }
+  }, { signal: abort.signal });
+  el.addEventListener("change", async event => {
+    const select = event.target.closest("[data-passback]");
+    const item = select ? actor.items.get(select.closest("[data-item-id]")?.dataset.itemId) : null;
+    if ( !item ) return;
+    event.stopPropagation();
+    await setPassback(item, select.value);
   }, { signal: abort.signal });
 }

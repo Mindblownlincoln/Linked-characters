@@ -48,6 +48,11 @@ Per item type, plus per-item overrides for any item on the source.
   on the source too with the same ID, and deleting a mirrored item on either side asks first, then deletes both. Players who
   cannot edit the source ask the active GM to make the write. Use it when the same controls must work from both sheets, such as
   a summon's Manifest and Dismiss features. Equipped and attuned state are shared too, so mirror features rather than gear.
+- **Passback** is the rule set for items the linked character owns itself. Per item type (Linked tab, "Passback") it is
+  *Keep here*, *Pass back once* (a new item is created on the source, nothing links the two) or *Pass back and mirror* (same ID,
+  edits and deletion shared). Rules apply when an item is added; "Pass back existing items now" applies them to items already
+  there. On the Own Items tab each item has its own selector that overrides its type's rule and acts immediately.
+  Players who cannot edit the source ask the active GM, who checks the rule before writing.
 - **Linking an actor's own items:** on the "Own Items" tab (GM, or players when player access is Editable) each item has a link
   button that creates a copy on the source with the same ID and mirrors the two. Items linked this way are set to Mirror in
   the per-item overrides, and appear under "Mirrored with the source", where a button stops mirroring (both copies stay).

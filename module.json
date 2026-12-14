@@ -2,7 +2,7 @@
   "id": "linked-characters",
   "title": "Linked Characters for D&D 5e",
   "description": "Adds a Linked Character actor type to D&D 5e. It uses the NPC sheet plus a Linked tab, where you pick a source actor and choose which values, resources, items and features are synced, shared or derived from it.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"

@@ -13,6 +13,11 @@
                 <a class="name" data-native-action="open">{{ name }}</a>
                 {{#if quantity}}<span class="meta">×{{ quantity }}</span>{{/if}}
                 {{#if uses}}<span class="meta">{{ uses }}</span>{{/if}}
+                {{#if passed}}<span class="meta" data-tooltip="LINKED.Passback.PassedHint">{{ localize "LINKED.Passback.Passed" }}</span>
+                {{else if @root.native.canLink}}<select class="passback" data-passback data-tooltip="LINKED.Passback.Select"
+                        aria-label="{{ localize 'LINKED.Passback.Select' }}">
+                    {{ selectOptions @root.native.passbackModes selected=passback localize=true blank=(localize "LINKED.Passback.Default") }}
+                </select>{{/if}}
                 {{#if linkable}}<button type="button" class="icon fa-solid fa-link" data-native-action="link"
                         data-tooltip="LINKED.Native.Link" aria-label="{{ localize 'LINKED.Native.Link' }}"></button>{{/if}}
                 {{#if usable}}<button type="button" class="icon fa-solid fa-dice-d20" data-native-action="use"

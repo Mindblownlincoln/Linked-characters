@@ -16,6 +16,13 @@ export const MODES = {
 /** Modes for items: the same, plus Mirror, which shares the whole definition both ways. */
 export const ITEM_MODES = { ...MODES, mirror: "LINKED.Mode.mirror" };
 
+/** What happens to an item a linked character owns itself: kept there, copied once to the source, or mirrored with it. */
+export const PASSBACK_MODES = {
+  off: "LINKED.Passback.off",
+  once: "LINKED.Passback.once",
+  mirror: "LINKED.Passback.mirror"
+};
+
 /** One preset per ability score. The old single "abilities" preset still applies to all six through the fallback. */
 const ABILITY_ICONS = {
   str: "fa-solid fa-dumbbell", dex: "fa-solid fa-person-running", con: "fa-solid fa-heart-pulse",

@@ -73,7 +73,10 @@ async function apply(op, source, p) {
 /** Whether a user may ask for an operation: they own the linked character and its config mirrors the item. */
 function permitted(op, linked, source, p) {
   const cfg = getLink(linked);
-  if ( op === "create" ) return (cfg.items.types[p.data?.type] === "mirror") || (cfg.items.overrides[p.data?._id] === "mirror");
+  if ( op === "create" ) {
+    const origin = linked.items.get(p.originId);
+    return !!origin && (passbackMode(cfg, origin) !== "off");
+  }
   const item = source.items.get(p.itemId);
   return !!item && (itemMode(cfg, item) === "mirror");
 }
@@ -100,7 +103,12 @@ export async function onMirrorSocket(message) {
   if ( !user || (linked?.type !== ACTOR_TYPE) || !linked.testUserPermission(user, "OWNER") ) return;
   const source = getSource(linked);
   if ( !source || !permitted(message.op, linked, source, message.payload ?? {}) ) return;
-  await apply(message.op, source, message.payload);
+  try {
+    await apply(message.op, source, message.payload);
+  } catch(err) {
+    console.error(`${MODULE_ID} | Mirror write for ${user.name} failed`, err);
+    ui.notifications.error(game.i18n.format("LINKED.Passback.RelayFailed", { user: user.name, error: err.message }));
+  }
 }
 
 /* -------------------------------------------- */
@@ -115,46 +123,106 @@ export function onItemUpdate(item, changes, options, userId) {
   send("update", item.parent, { itemId: item.id, changes: flat });
 }
 
-/** `createItem`: an item was created on a linked character whose type is set to Mirror, so create it on the source too. */
+/** How a linked character's own item is passed back to the source: its own override, else its type's rule, else never. */
+export const passbackMode = (cfg, item) => {
+  const mode = cfg.passback.overrides[item.id] ?? cfg.passback.types[item.type];
+  if ( mode ) return mode;
+  return (cfg.items.types[item.type] === "mirror") ? "mirror" : "off";   // Item types that were set to Mirror before passback rules
+};
+
+/** Whether an item is one of the linked character's own that has not been passed back yet. */
+export const isPassable = item => (item.parent?.type === ACTOR_TYPE) && !item.getFlag(MODULE_ID, "sourceId")
+  && !item.getFlag(MODULE_ID, "passedTo");
+
+/** `createItem`: an item created on a linked character is passed back to the source if its passback rule says so. */
 export async function onItemCreate(item, options, userId) {
   const linked = item.parent;
   if ( (userId !== game.user.id) || options.linkedSync || options.linkedMirror || (linked?.type !== ACTOR_TYPE) ) return;
-  if ( item.getFlag(MODULE_ID, "sourceId") || !getSource(linked) ) return;
-  if ( getLink(linked).items.types[item.type] !== "mirror" ) return;
-  await pushToSource(item);
-}
-
-/** Create a linked character's own item on its source with the same ID, and mark the two as mirrors of each other. */
-async function pushToSource(item) {
-  const linked = item.parent;
-  const data = item.toObject();
-  delete data.flags?.[MODULE_ID];
-  await send("create", linked, { data });
-  // Both copies now share the ID; mark the linked one as a mirror, and its effects as matching the source's.
-  await item.update({ [`flags.${MODULE_ID}`]: { sourceId: item.id, mode: "mirror" } }, { linkedSync: true });
-  const effects = item.effects.map(e => ({ _id: e.id, [`flags.${MODULE_ID}.sourceId`]: e.id }));
-  if ( effects.length ) await item.updateEmbeddedDocuments("ActiveEffect", effects, { linkedSync: true });
+  if ( !isPassable(item) || !getSource(linked) ) return;
+  const mode = passbackMode(getLink(linked), item);
+  if ( mode !== "off" ) await passItem(item, mode);
 }
 
 /**
- * Link one of a linked character's own items (a feature, a weapon, anything) to its source: a copy is created on the source
- * with the same ID, and the two are mirrored from then on. The item is set to Mirror in the link's per-item overrides, so a
- * later sync leaves it that way.
- * @param {Item} item   An item with no source of its own on the linked character.
- * @returns {Promise<boolean>}
+ * Pass one of a linked character's own items back to its source.
+ * - "mirror": a copy with the same ID is created on the source and the two are mirrored from then on.
+ * - "once": a copy with a new ID is created on the source. Nothing links them afterwards, and the link's sync is told to
+ *   leave the copy alone so it does not come back as a second item.
+ * @param {Item} item
+ * @param {"once"|"mirror"} mode
+ * @returns {Promise<boolean>}   Whether the item was passed back.
  */
-export async function linkItemToSource(item) {
+export async function passItem(item, mode) {
   const linked = item.parent;
   const source = getSource(linked);
-  if ( !source || item.getFlag(MODULE_ID, "sourceId") ) return false;
-  if ( source.items.has(item.id) ) {
-    ui.notifications.warn(game.i18n.format("LINKED.Mirror.AlreadyThere", { name: item.name, source: source.name }));
+  if ( !source || !isPassable(item) || !["once", "mirror"].includes(mode) ) return false;
+  try {
+    const data = item.toObject();
+    delete data.flags?.[MODULE_ID];
+    if ( mode === "mirror" ) {
+      if ( source.items.has(item.id) ) {
+        ui.notifications.warn(game.i18n.format("LINKED.Mirror.AlreadyThere", { name: item.name, source: source.name }));
+        return false;
+      }
+      await linked.update({
+        [`flags.${MODULE_ID}.link.items.overrides.${item.id}`]: "mirror",
+        [`flags.${MODULE_ID}.link.passback.overrides.${item.id}`]: "mirror"
+      }, { linkedSync: true });
+      await send("create", linked, { data, originId: item.id });
+      // Both copies share the ID; mark the linked one as a mirror, and its effects as matching the source's.
+      await item.update({ [`flags.${MODULE_ID}`]: { sourceId: item.id, mode: "mirror" } }, { linkedSync: true });
+      const effects = item.effects.map(e => ({ _id: e.id, [`flags.${MODULE_ID}.sourceId`]: e.id }));
+      if ( effects.length ) await item.updateEmbeddedDocuments("ActiveEffect", effects, { linkedSync: true });
+    } else {
+      data._id = foundry.utils.randomID();
+      await linked.update({
+        [`flags.${MODULE_ID}.link.items.overrides.${data._id}`]: "off",
+        [`flags.${MODULE_ID}.link.passback.overrides.${item.id}`]: "once"
+      }, { linkedSync: true });
+      await send("create", linked, { data, originId: item.id });
+      await item.update({ [`flags.${MODULE_ID}.passedTo`]: data._id }, { linkedSync: true });
+    }
+    return true;
+  } catch(err) {
+    console.error(`${MODULE_ID} | Could not pass ${item.name} back to its source`, err);
+    ui.notifications.error(game.i18n.format("LINKED.Passback.Failed", { name: item.name, error: err.message }));
     return false;
   }
-  await linked.update({ [`flags.${MODULE_ID}.link.items.overrides.${item.id}`]: "mirror" }, { linkedSync: true });
-  await pushToSource(item);
-  return true;
 }
+
+/**
+ * Apply a passback choice for one item from the Own Items tab. An empty value removes the item's own rule (its type's
+ * rule applies again, to future items only). Off stops mirroring an item that is mirrored.
+ * @param {Item} item
+ * @param {""|"off"|"once"|"mirror"} mode
+ */
+export async function setPassback(item, mode) {
+  const linked = item.parent;
+  if ( !mode ) return void await linked.update({ [`flags.${MODULE_ID}.link.passback.overrides.-=${item.id}`]: null });
+  if ( mode === "off" ) {
+    if ( isMirrorCopy(item) ) return unlinkItem(item);
+    return void await linked.update({ [`flags.${MODULE_ID}.link.passback.overrides.${item.id}`]: "off" });
+  }
+  if ( isPassable(item) ) await passItem(item, mode);
+}
+
+/**
+ * Pass back every item of a linked character that its rules say to, and that has not been passed back yet.
+ * @param {Actor} linked
+ * @returns {Promise<number>}   How many items were passed back.
+ */
+export async function passBackAll(linked) {
+  const cfg = getLink(linked);
+  let count = 0;
+  for ( const item of linked.items.filter(isPassable) ) {
+    const mode = passbackMode(cfg, item);
+    if ( (mode !== "off") && await passItem(item, mode) ) count++;
+  }
+  return count;
+}
+
+/** Link an own item to the source as a mirror (the link button on the Own Items tab). */
+export const linkItemToSource = item => passItem(item, "mirror");
 
 /**
  * Stop mirroring an item. Both copies stay, and each becomes an ordinary item of its own actor.
@@ -163,7 +231,10 @@ export async function linkItemToSource(item) {
 export async function unlinkItem(item) {
   const linked = item.parent;
   if ( !isMirrorCopy(item) ) return;
-  await linked.update({ [`flags.${MODULE_ID}.link.items.overrides.-=${item.id}`]: null }, { linkedSync: true });
+  await linked.update({
+    [`flags.${MODULE_ID}.link.items.overrides.-=${item.id}`]: null,
+    [`flags.${MODULE_ID}.link.passback.overrides.${item.id}`]: "off"
+  }, { linkedSync: true });
   await item.update({ [`flags.${MODULE_ID}.-=sourceId`]: null, [`flags.${MODULE_ID}.-=mode`]: null }, { linkedSync: true });
   const effects = item.effects.filter(e => e.getFlag(MODULE_ID, "sourceId")).map(e => ({ _id: e.id, [`flags.${MODULE_ID}.-=sourceId`]: null }));
   if ( effects.length ) await item.updateEmbeddedDocuments("ActiveEffect", effects, { linkedSync: true });

@@ -178,6 +178,21 @@
       "DeleteTitle": "Delete a mirrored item",
       "DeleteContent": "<strong>{name}</strong> is mirrored with {other}. Deleting it here deletes it there too. Continue?",
       "AlreadyThere": "{source} already has an item with the same ID as {name}."
+    },
+    "Passback": {
+      "off": "Keep here",
+      "once": "Pass back once",
+      "mirror": "Pass back and mirror",
+      "Title": "Passback",
+      "Hint": "Rules for items this character owns itself. Pass back once copies a new item to the source and stops. Pass back and mirror also keeps the two copies in step (edits, deletion), so the controls work from both sheets. Rules apply to items added from now on; use the button to apply them to items already here. Each item on the Own Items tab can override its type's rule.",
+      "Now": "Pass back existing items now",
+      "Done": "Passed back {count} item(s).",
+      "Default": "Type rule",
+      "Select": "Pass this item back to the source",
+      "Passed": "passed back",
+      "PassedHint": "A copy was made on the source.",
+      "Failed": "Could not pass {name} back to its source: {error}",
+      "RelayFailed": "Passing back an item for {user} failed: {error}"
     }
   }
 }
